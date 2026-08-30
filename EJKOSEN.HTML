@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>PLAY OR FAIL · EJKOSEN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Noto+Sans+Arabic:wght@400;600;800&family=Noto+Sans+JP:wght@400;600;800&family=Noto+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* ===== ROOT ===== */
+        :root {
+            --bg-color: #0B162C;
+            --bg-gradient: radial-gradient(circle at 15% 10%, rgba(212, 169, 79, 0.20), transparent 55%),
+                radial-gradient(circle at 85% 90%, rgba(212, 169, 79, 0.10), transparent 50%),
+                linear-gradient(160deg, #0B162C, #14284D);
+            --primary: #D4A94F;
+            --primary-glow: rgba(212, 169, 79, 0.45);
+            --primary-soft: rgba(212, 169, 79, 0.20);
+            --surface: rgba(255, 255, 255, 0.06);
+            --surface-hover: rgba(255, 255, 255, 0.12);
+            --border: rgba(212, 169, 79, 0.25);
+            --text: #F4EDE0;
+            --text-muted: rgba(244, 237, 224, 0.60);
+            --sq-light: rgba(212, 169, 79, 0.18);
+            --sq-dark: rgba(11, 22, 44, 0.70);
+            --font-display: 'Cinzel', serif;
+            --font-body: 'Noto Sans Arabic', 'Noto Sans JP', 'Noto Sans', sans-serif;
+            --transition: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+            --shadow-soft: 0 12px 40px rgba(0, 0, 0, 0.50);
+            --radius-card: 24px;
+        }
+
+        [data-theme="japan"] {
+            --bg-color: #151518;
+            --bg-gradient: radial-gradient(circle at 85% 90%, rgba(232, 135, 154, 0.22), transparent 55%),
+                radial-gradient(circle at 15% 10%, rgba(232, 135, 154, 0.10), transparent 50%),
+                linear-gradient(160deg, #151518, #2A2533);
+            --primary: #E8879A;
+            --primary-glow: rgba(232, 135, 154, 0.45);
+            --primary-soft: rgba(232, 135, 154, 0.20);
+            --border: rgba(232, 135, 154, 0.25);
+            --text: #FDFDFD;
+            --text-muted: rgba(253, 253, 253, 0.60);
+            --sq-light: rgba(232, 135, 154, 0.18);
+            --sq-dark: rgba(21, 21, 24, 0.70);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            background-color: var(--bg-color);
+            background-image: var(--bg-gradient);
+            color: var(--text);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            transition: var(--transition);
+            scroll-behavior: smooth;
+        }
+
+        /* ===== ANIMATED BG PARTICLES ===== */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.35;
+        }
+
+        /* ===== SCREENS ===== */
+        .screen {
+            display: none;
+            min-height: 100vh;
+            padding: 28px 18px 50px;
+            max-width: 560px;
+            margin: 0 auto;
+            animation: screenFade 0.55s ease forwards;
+            position: relative;
+            z-index: 1;
+        }
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes screenFade {
+            0% {
+                opacity: 0;
+                transform: translateY(18px) scale(0.98);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* ===== TOPBAR & PILLS ===== */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .pill-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 7px 16px;
+            border-radius: 40px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            font-family: var(--font-body);
+        }
+        .pill:hover {
+            background: var(--surface-hover);
+            color: var(--text);
+            transform: translateY(-1px);
+        }
+        .pill.on {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-soft);
+            box-shadow: 0 0 18px var(--primary-glow);
+        }
+
+        /* ===== HOME ===== */
+        .emblem {
+            width: 150px;
+            height: 150px;
+            margin: 20px auto 16px;
+            position: relative;
+            animation: floatEmblem 5s ease-in-out infinite;
+            filter: drop-shadow(0 0 30px var(--primary-glow));
+            transition: var(--transition);
+        }
+        .emblem svg {
+            width: 100%;
+            height: 100%;
+            transition: var(--transition);
+        }
+
+        @keyframes floatEmblem {
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            33% {
+                transform: translateY(-10px) rotate(1deg);
+            }
+            66% {
+                transform: translateY(4px) rotate(-1deg);
+            }
+        }
+
+        .brand-eyebrow {
+            text-align: center;
+            font-size: 13px;
+            letter-spacing: 5px;
+            color: var(--primary);
+            font-weight: 800;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+
+        .brand-title {
+            text-align: center;
+            font-size: 40px;
+            font-weight: 900;
+            font-family: var(--font-display);
+            color: var(--text);
+            line-height: 1.15;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.60), 0 0 60px var(--primary-glow);
+            letter-spacing: 1px;
+        }
+        .brand-title .highlight {
+            background: linear-gradient(135deg, var(--primary), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .brand-sub {
+            text-align: center;
+            font-size: 14.5px;
+            color: var(--text-muted);
+            margin-top: 14px;
+            line-height: 1.7;
+            max-width: 380px;
+            margin-left: auto;
+            margin-right: auto;
+            font-weight: 400;
+        }
+
+        .badge-main {
+            display: table;
+            margin: 22px auto 0;
+            font-family: var(--font-display);
+            font-weight: 800;
+            border: 1.5px solid var(--primary);
+            color: var(--primary);
+            padding: 6px 20px;
+            border-radius: 8px;
+            font-size: 12px;
+            letter-spacing: 4px;
+            background: rgba(0, 0, 0, 0.30);
+            backdrop-filter: blur(4px);
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .enter-btn {
+            display: block;
+            width: 100%;
+            margin-top: 38px;
+            padding: 18px;
+            border-radius: 16px;
+            border: none;
+            background: linear-gradient(135deg, var(--primary), #b8923a);
+            color: #000;
+            font-weight: 800;
+            font-size: 18px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 8px 35px var(--primary-glow);
+            font-family: var(--font-body);
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+        .enter-btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent 40%, rgba(255, 255, 255, 0.15) 60%, transparent 80%);
+            transform: translateX(-100%);
+            transition: 0.6s;
+        }
+        .enter-btn:hover::after {
+            transform: translateX(100%);
+        }
+        .enter-btn:hover {
+            transform: translateY(-4px) scale(1.01);
+            box-shadow: 0 14px 45px var(--primary-glow);
+        }
+        .enter-btn:active {
+            transform: translateY(2px) scale(0.98);
+        }
+
+        .credit-line {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 22px;
+            letter-spacing: 2px;
+            opacity: 0.5;
+        }
+
+        /* ===== HUB ===== */
+        .hub-title {
+            font-family: var(--font-display);
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, var(--text), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 18px;
+            margin-top: 22px;
+        }
+
+        .game-card {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            padding: 20px 22px;
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .game-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--primary-soft), transparent 60%);
+            opacity: 0;
+            transition: var(--transition);
+        }
+        .game-card:hover::before {
+            opacity: 1;
+        }
+        .game-card:hover {
+            transform: translateY(-6px) scale(1.01);
+            border-color: var(--primary);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.40), 0 0 30px var(--primary-glow);
+        }
+        .game-card:active {
+            transform: scale(0.97);
+        }
+
+        .game-card .icon {
+            font-size: 38px;
+            width: 64px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 18px;
+            background: rgba(0, 0, 0, 0.30);
+            border: 1px solid var(--border);
+            color: var(--primary);
+            flex-shrink: 0;
+            transition: var(--transition);
+            position: relative;
+            z-index: 1;
+        }
+        .game-card:hover .icon {
+            transform: scale(1.08) rotate(-3deg);
+            border-color: var(--primary);
+            box-shadow: 0 0 25px var(--primary-glow);
+        }
+
+        .game-card .meta {
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+        .game-card .meta h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 3px;
+            font-family: var(--font-display);
+            letter-spacing: 0.5px;
+        }
+        .game-card .meta p {
+            margin: 0;
+            font-size: 13.5px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* ===== BACK LINK ===== */
+        .back-link {
+            color: var(--primary);
+            font-size: 14px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px 0;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+            font-family: var(--font-body);
+            backdrop-filter: blur(4px);
+            background: var(--surface);
+            padding: 6px 16px;
+            border-radius: 40px;
+            border: 1px solid var(--border);
+        }
+        .back-link:hover {
+            background: var(--surface-hover);
+            transform: translateX(4px);
+            border-color: var(--primary);
+        }
+        [dir="ltr"] .back-link:hover {
+            transform: translateX(-4px);
+        }
+
+        /* ===== MODAL SHEET ===== */
+        .modal-back {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.70);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            display: none;
+            align-items: flex-end;
+            z-index: 100;
+            transition: var(--transition);
+        }
+        .modal-back.active {
+            display: flex;
+        }
+
+        .sheet {
+            background: var(--bg-color);
+            border-top: 1.5px solid var(--border);
+            border-radius: 32px 32px 0 0;
+            padding: 32px 24px 44px;
+            width: 100%;
+            max-width: 560px;
+            margin: 0 auto;
+            transform: translateY(100%);
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.60);
+        }
+        .modal-back.active .sheet {
+            transform: translateY(0);
+        }
+        .sheet h3 {
+            margin-bottom: 22px;
+            font-size: 24px;
+            text-align: center;
+            font-family: var(--font-display);
+            letter-spacing: 1px;
+        }
+
+        .opt-btn {
+            width: 100%;
+            text-align: center;
+            padding: 17px;
+            border-radius: 16px;
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-weight: 700;
+            margin-bottom: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: var(--transition);
+            font-family: var(--font-body);
+            backdrop-filter: blur(4px);
+        }
+        .opt-btn:hover {
+            background: var(--surface-hover);
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: scale(1.01);
+            box-shadow: 0 0 30px var(--primary-glow);
+        }
+        .opt-btn:active {
+            transform: scale(0.97);
+        }
+        #optCancel {
+            border-color: rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+        }
+        #optCancel:hover {
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+            box-shadow: 0 0 30px rgba(255, 107, 107, 0.20);
+        }
+
+        /* ===== CHESS ===== */
+        .board-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .board-header h3 {
+            font-family: var(--font-display);
+            font-size: 22px;
+            letter-spacing: 1px;
+        }
+
+        .status-bar {
+            text-align: center;
+            font-size: 16px;
+            color: var(--primary);
+            margin: 8px 0 18px;
+            font-weight: 700;
+            min-height: 26px;
+            padding: 6px 16px;
+            border-radius: 40px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(4px);
+            display: inline-block;
+            width: auto;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        #chessBoard {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            width: 100%;
+            aspect-ratio: 1/1;
+            border: 2.5px solid var(--primary);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55), 0 0 40px var(--primary-glow);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .sq {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: min(8.5vw, 38px);
+            position: relative;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.20s, transform 0.15s;
+            aspect-ratio: 1/1;
+        }
+        .sq.light {
+            background: var(--sq-light);
+        }
+        .sq.dark {
+            background: var(--sq-dark);
+        }
+        .sq.sel {
+            outline: 3px solid var(--primary);
+            outline-offset: -3px;
+            background: rgba(255, 255, 255, 0.12);
+            z-index: 2;
+            animation: pulseSel 1.2s ease-in-out infinite;
+        }
+        @keyframes pulseSel {
+            0%,
+            100% {
+                box-shadow: 0 0 10px var(--primary-glow);
+            }
+            50% {
+                box-shadow: 0 0 28px var(--primary-glow);
+            }
+        }
+        .sq.move::after {
+            content: '';
+            position: absolute;
+            width: 28%;
+            height: 28%;
+            border-radius: 50%;
+            background: var(--primary);
+            opacity: 0.50;
+            animation: dotPulse 1s ease-in-out infinite;
+        }
+        @keyframes dotPulse {
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.50;
+            }
+            50% {
+                transform: scale(1.3);
+                opacity: 0.80;
+            }
+        }
+        .sq.cap {
+            outline: 3px solid #E54B4B;
+            outline-offset: -3px;
+            background: rgba(229, 75, 75, 0.25);
+            animation: capFlash 0.6s ease;
+        }
+        @keyframes capFlash {
+            0% {
+                background: rgba(229, 75, 75, 0.50);
+            }
+            100% {
+                background: rgba(229, 75, 75, 0.25);
+            }
+        }
+        .sq .piece {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: inline-block;
+            line-height: 1;
+        }
+        .sq:hover .piece {
+            transform: scale(1.12) rotate(-2deg);
+        }
+
+        .ctrl-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 22px;
+            flex-wrap: wrap;
+        }
+        .ctrl-btn {
+            flex: 1;
+            min-width: 80px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            font-family: var(--font-body);
+            text-align: center;
+        }
+        .ctrl-btn:hover {
+            background: var(--surface-hover);
+            transform: translateY(-2px);
+        }
+        .ctrl-btn:active {
+            transform: scale(0.96);
+        }
+        .ctrl-btn.primary {
+            background: linear-gradient(135deg, var(--primary), #b8923a);
+            color: #000;
+            border: none;
+            font-weight: 800;
+            box-shadow: 0 4px 20px var(--primary-glow);
+        }
+        .ctrl-btn.primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px var(--primary-glow);
+        }
+
+        /* ===== DOMINO ===== */
+        .domino-table {
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 18px;
+            padding: 20px 16px;
+            min-height: 120px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            justify-content: center;
+            margin: 12px 0 16px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: inset 0 6px 20px rgba(0, 0, 0, 0.50);
+            backdrop-filter: blur(4px);
+            transition: var(--transition);
+        }
+
+        .dom-tile {
+            display: flex;
+            background: linear-gradient(145deg, #F8F9FA, #E8EAED);
+            color: #111;
+            border-radius: 8px;
+            border: 1px solid #CCC;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.70);
+            transition: transform 0.20s, box-shadow 0.25s;
+            font-family: sans-serif;
+        }
+        .dom-tile:hover:not(.dim) {
+            transform: scale(1.05);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.60);
+        }
+        .dom-half {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 900;
+            border-right: 1px solid #DDD;
+            background: rgba(255, 255, 255, 0.30);
+        }
+        [dir="ltr"] .dom-half {
+            border-right: 1px solid #DDD;
+            border-left: none;
+        }
+        [dir="rtl"] .dom-half {
+            border-left: 1px solid #DDD;
+            border-right: none;
+        }
+        .dom-half:last-child {
+            border: none !important;
+            background: rgba(240, 240, 240, 0.50);
+        }
+
+        .hand-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 14px 10px;
+            background: var(--surface);
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            margin-top: 6px;
+            min-height: 50px;
+            backdrop-filter: blur(4px);
+        }
+        .hand-row .dom-tile {
+            cursor: pointer;
+            transform: scale(1.25);
+            margin: 4px 6px;
+            transition: var(--transition);
+        }
+        .hand-row .dom-tile:hover:not(.dim) {
+            transform: scale(1.40) translateY(-6px);
+            box-shadow: 0 12px 30px var(--primary-glow);
+            border-color: var(--primary);
+        }
+        .hand-row .dom-tile.dim {
+            opacity: 0.35;
+            cursor: not-allowed;
+            filter: grayscale(100%);
+            transform: scale(1.0);
+        }
+
+        .section-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+            margin: 14px 0 4px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.6;
+        }
+
+        /* ===== ARCADE ===== */
+        #arcadeCanvas {
+            width: 100%;
+            background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.04), transparent 70%),
+                linear-gradient(180deg, rgba(0, 0, 0, 0.30), rgba(0, 0, 0, 0.60));
+            border-radius: 18px;
+            border: 2px solid var(--primary);
+            touch-action: none;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.50), 0 0 30px var(--primary-glow);
+            transition: var(--transition);
+            display: block;
+            cursor: pointer;
+        }
+
+        .score-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 15px;
+            margin: 14px 0 16px;
+            font-weight: 700;
+            padding: 8px 16px;
+            background: var(--surface);
+            border-radius: 40px;
+            border: 1px solid var(--border);
+            backdrop-filter: blur(4px);
+        }
+        .score-row b {
+            color: var(--primary);
+            font-size: 20px;
+            font-family: var(--font-display);
+            letter-spacing: 0.5px;
+        }
+
+        /* ===== DARTS ===== */
+        #dartsCanvas {
+            width: 100%;
+            background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.04), transparent 70%),
+                linear-gradient(180deg, rgba(0, 0, 0, 0.30), rgba(0, 0, 0, 0.60));
+            border-radius: 18px;
+            border: 2px solid var(--primary);
+            touch-action: none;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.50), 0 0 30px var(--primary-glow);
+            transition: var(--transition);
+            display: block;
+            cursor: pointer;
+        }
+
+        .darts-info {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            font-weight: 600;
+            padding: 6px 12px;
+            margin-bottom: 10px;
+        }
+        .darts-info span {
+            color: var(--text-muted);
+        }
+        .darts-info b {
+            color: var(--primary);
+            font-size: 18px;
+        }
+
+        /* ===== LANG TAGS ===== */
+        [lang-tag] {
+            display: none;
+        }
+        [lang-tag].on {
+            display: inline;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 480px) {
+            .brand-title {
+                font-size: 30px;
+            }
+            .emblem {
+                width: 110px;
+                height: 110px;
+            }
+            .game-card .icon {
+                font-size: 30px;
+                width: 52px;
+                height: 52px;
+            }
+            .sq {
+                font-size: min(7vw, 30px);
+            }
+            .ctrl-btn {
+                font-size: 12px;
+                padding: 12px 12px;
+            }
+            .sheet {
+                padding: 24px 16px 32px;
+            }
+            .hand-row .dom-tile {
+                transform: scale(1.1);
+            }
+            .hand-row .dom-tile:hover:not(.dim) {
+                transform: scale(1.2) translateY(-4px);
+            }
+        }
+
+        @media (max-width: 380px) {
+            .brand-title {
+                font-size: 24px;
+            }
+            .pill {
+                font-size: 10px;
+                padding: 5px 10px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body data-theme="pharaonic" data-lang="ar">
+
+    <!-- ===== PARTICLE CANVAS ===== -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- ===== HOME ===== -->
+    <div class="screen active" id="screen-home">
+        <div class="topbar">
+            <span></span>
+            <div class="pill-row" id="langRow">
+                <button class="pill on" data-lang="ar">AR</button>
+                <button class="pill" data-lang="en">EN</button>
+                <button class="pill" data-lang="ja">JA</button>
+            </div>
+        </div>
+
+        <div class="emblem" id="emblemSvg"></div>
+
+        <div class="brand-eyebrow" lang-tag="ar">إي جيه كوزن</div>
+        <div class="brand-eyebrow" lang-tag="en">EJKOSEN</div>
+        <div class="brand-eyebrow" lang-tag="ja">EJKOSEN</div>
+
+        <div class="brand-title" lang-tag="ar"><span class="highlight">PLAY OR FAIL</span> أركيد</div>
+        <div class="brand-title" lang-tag="en"><span class="highlight">PLAY OR FAIL</span> Arcade</div>
+        <div class="brand-title" lang-tag="ja"><span class="highlight">PLAY OR FAIL</span> アーケード</div>
+
+        <div class="brand-sub" lang-tag="ar">تشكيلة ألعاب بروح فرعونية ويابانية — شطرنج، دومينو، أركيد، وسهام. واجهة مريحة وتجربة بصرية فريدة.</div>
+        <div class="brand-sub" lang-tag="en">A game collection with Pharaonic &amp; Japanese soul — Chess, Domino, Arcade, and Darts. Smooth UI and unique visual experience.</div>
+        <div class="brand-sub" lang-tag="ja">ファラオと日本の魂を持つゲームコレクション — チェス、ドミノ、アーケード、ダーツ。スムーズなUIとユニークな視覚体験。</div>
+
+        <div class="badge-main">PLAY OR FAIL · PREMIUM UX</div>
+
+        <button class="enter-btn" id="enterBtn" type="button">
+            <span lang-tag="ar">⚡ ادخل الأركيد</span>
+            <span lang-tag="en">⚡ Enter Arcade</span>
+            <span lang-tag="ja">⚡ アーケードに入る</span>
+        </button>
+        <div class="credit-line">EJKOSEN · 𓂀 ⛩ · Kofa</div>
+    </div>
+
+    <!-- ===== HUB ===== -->
+    <div class="screen" id="screen-hub">
+        <div class="topbar">
+            <button class="back-link" data-go="screen-home">
+                <span lang-tag="ar">← الرئيسية</span>
+                <span lang-tag="en">← Home</span>
+                <span lang-tag="ja">← ホーム</span>
+            </button>
+            <div class="pill-row" id="themeRow">
+                <button class="pill on" data-theme="pharaonic">𓂀 <span lang-tag="ar">فرعوني</span><span lang-tag="en">Pharaonic</span><span lang-tag="ja">エジプト</span></button>
+                <button class="pill" data-theme="japan">⛩ <span lang-tag="ar">ياباني</span><span lang-tag="en">Japan</span><span lang-tag="ja">日本</span></button>
+            </div>
+        </div>
+
+        <h2 class="hub-title" lang-tag="ar">🎮 اختر اللعبة</h2>
+        <h2 class="hub-title" lang-tag="en">🎮 Choose a Game</h2>
+        <h2 class="hub-title" lang-tag="ja">🎮 ゲームを選ぶ</h2>
+
+        <div class="game-grid">
+            <div class="game-card" data-open="chess">
+                <div class="icon">♞</div>
+                <div class="meta">
+                    <h3 lang-tag="ar">شطرنج</h3>
+                    <h3 lang-tag="en">Chess</h3>
+                    <h3 lang-tag="ja">チェス</h3>
+                    <p lang-tag="ar">لعب حر بأشكال فرعونية / يابانية</p>
+                    <p lang-tag="en">Free play with themed pieces</p>
+                    <p lang-tag="ja">テーマ別の駒で自由に対戦</p>
+                </div>
+            </div>
+            <div class="game-card" data-open="domino">
+                <div class="icon">🁣</div>
+                <div class="meta">
+                    <h3 lang-tag="ar">دومينو</h3>
+                    <h3 lang-tag="en">Domino</h3>
+                    <h3 lang-tag="ja">ドミノ</h3>
+                    <p lang-tag="ar">دور بدور — كلاسيكية مريحة</p>
+                    <p lang-tag="en">Turn-based classic domino</p>
+                    <p lang-tag="ja">ターン制の伝統ドミノ</p>
+                </div>
+            </div>
+            <div class="game-card" data-open="arcade">
+                <div class="icon">🕹</div>
+                <div class="meta">
+                    <h3 lang-tag="ar">أركيد ريترو</h3>
+                    <h3 lang-tag="en">Retro Arcade</h3>
+                    <h3 lang-tag="ja">レトロアーケード</h3>
+                    <p lang-tag="ar">جري واقفز — ألوان متجاوبة</p>
+                    <p lang-tag="en">Run &amp; jump — Adaptive colors</p>
+                    <p lang-tag="ja">走って跳ぶ — 適応カラー</p>
+                </div>
+            </div>
+            <div class="game-card" data-open="darts">
+                <div class="icon">🎯</div>
+                <div class="meta">
+                    <h3 lang-tag="ar">سهام</h3>
+                    <h3 lang-tag="en">Darts</h3>
+                    <h3 lang-tag="ja">ダーツ</h3>
+                    <p lang-tag="ar">ارمِ السهم — دقة وتركيز</p>
+                    <p lang-tag="en">Throw the dart — precision &amp; focus</p>
+                    <p lang-tag="ja">ダーツを投げる — 精度と集中</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODE SHEET ===== -->
+    <div class="modal-back" id="modeSheet">
+        <div class="sheet">
+            <h3 lang-tag="ar">⚔️ طريقة اللعب؟</h3>
+            <h3 lang-tag="en">⚔️ How to play?</h3>
+            <h3 lang-tag="ja">⚔️ どうやって遊ぶ？</h3>
+            <button class="opt-btn" id="opt2p">
+                <span lang-tag="ar">👥 لعب حر — نفس الجهاز</span>
+                <span lang-tag="en">👥 Free Play — Local</span>
+                <span lang-tag="ja">👥 自由プレイ — ローカル</span>
+            </button>
+            <button class="opt-btn" id="optCancel" type="button">
+                <span lang-tag="ar">إلغاء</span>
+                <span lang-tag="en">Cancel</span>
+                <span lang-tag="ja">キャンセル</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== CHESS ===== -->
+    <div class="screen" id="screen-chess">
+        <div class="board-header">
+            <button class="back-link" data-go="screen-hub">
+                <span lang-tag="ar">← رجوع</span>
+                <span lang-tag="en">← Back</span>
+                <span lang-tag="ja">← 戻る</span>
+            </button>
+            <h3 lang-tag="ar">♚ شطرنج</h3>
+            <h3 lang-tag="en">♚ Chess</h3>
+            <h3 lang-tag="ja">♚ チェス</h3>
+        </div>
+        <div style="text-align:center;"><div class="status-bar" id="chessStatus"></div></div>
+        <div id="chessBoard"></div>
+        <div class="ctrl-row">
+            <button class="ctrl-btn" id="chessUndo">
+                <span lang-tag="ar">↩ تراجع</span>
+                <span lang-tag="en">↩ Undo</span>
+                <span lang-tag="ja">↩ 元に戻す</span>
+            </button>
+            <button class="ctrl-btn primary" id="chessReset">
+                <span lang-tag="ar">🔄 لعبة جديدة</span>
+                <span lang-tag="en">🔄 New Game</span>
+                <span lang-tag="ja">🔄 新しいゲーム</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== DOMINO ===== -->
+    <div class="screen" id="screen-domino">
+        <div class="board-header">
+            <button class="back-link" data-go="screen-hub">
+                <span lang-tag="ar">← رجوع</span>
+                <span lang-tag="en">← Back</span>
+                <span lang-tag="ja">← 戻る</span>
+            </button>
+            <h3 lang-tag="ar">🁣 دومينو</h3>
+            <h3 lang-tag="en">🁣 Domino</h3>
+            <h3 lang-tag="ja">🁣 ドミノ</h3>
+        </div>
+        <div style="text-align:center;"><div class="status-bar" id="domStatus"></div></div>
+
+        <div class="section-label" id="domP2Label"></div>
+        <div class="hand-row" id="domHandTop"></div>
+
+        <div class="section-label" lang-tag="ar">▬ الطاولة ▬</div>
+        <div class="section-label" lang-tag="en">▬ Table ▬</div>
+        <div class="section-label" lang-tag="ja">▬ テーブル ▬</div>
+        <div class="domino-table" id="domTable"></div>
+
+        <div class="section-label" id="domP1Label"></div>
+        <div class="hand-row" id="domHandBottom"></div>
+
+        <div class="ctrl-row">
+            <button class="ctrl-btn" id="domDraw">
+                <span lang-tag="ar">🃏 اسحب</span>
+                <span lang-tag="en">🃏 Draw</span>
+                <span lang-tag="ja">🃏 引く</span>
+            </button>
+            <button class="ctrl-btn primary" id="domReset">
+                <span lang-tag="ar">🔄 لعبة جديدة</span>
+                <span lang-tag="en">🔄 New Game</span>
+                <span lang-tag="ja">🔄 新しいゲーム</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== ARCADE ===== -->
+    <div class="screen" id="screen-arcade">
+        <div class="board-header">
+            <button class="back-link" data-go="screen-hub">
+                <span lang-tag="ar">← رجوع</span>
+                <span lang-tag="en">← Back</span>
+                <span lang-tag="ja">← 戻る</span>
+            </button>
+            <h3 lang-tag="ar">🕹 أركيد ريترو</h3>
+            <h3 lang-tag="en">🕹 Retro Arcade</h3>
+            <h3 lang-tag="ja">🕹 レトロアーケード</h3>
+        </div>
+        <div class="score-row">
+            <span><span lang-tag="ar">🏆 النتيجة</span><span lang-tag="en">🏆 Score</span><span lang-tag="ja">🏆 スコア</span>: <b id="arcScore">0</b></span>
+            <span><span lang-tag="ar">⭐ أفضل</span><span lang-tag="en">⭐ Best</span><span lang-tag="ja">⭐ ベスト</span>: <b id="arcBest">0</b></span>
+        </div>
+        <canvas id="arcadeCanvas" width="480" height="270"></canvas>
+        <div style="text-align:center;"><div class="status-bar" id="arcStatus"></div></div>
+        <div class="ctrl-row">
+            <button class="ctrl-btn primary" id="arcStart">
+                <span lang-tag="ar">🚀 اضغط / مسافة للقفز</span>
+                <span lang-tag="en">🚀 Tap / Space to jump</span>
+                <span lang-tag="ja">🚀 タップ / スペースでジャンプ</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== DARTS ===== -->
+    <div class="screen" id="screen-darts">
+        <div class="board-header">
+            <button class="back-link" data-go="screen-hub">
+                <span lang-tag="ar">← رجوع</span>
+                <span lang-tag="en">← Back</span>
+                <span lang-tag="ja">← 戻る</span>
+            </button>
+            <h3 lang-tag="ar">🎯 سهام</h3>
+            <h3 lang-tag="en">🎯 Darts</h3>
+            <h3 lang-tag="ja">🎯 ダーツ</h3>
+        </div>
+        <div class="darts-info">
+            <span><span lang-tag="ar">🎯 الرمية</span><span lang-tag="en">🎯 Throw</span><span lang-tag="ja">🎯 投げ</span>: <b id="dartsThrowCount">1</b>/3</span>
+            <span><span lang-tag="ar">⭐ النقاط</span><span lang-tag="en">⭐ Score</span><span lang-tag="ja">⭐ スコア</span>: <b id="dartsTotalScore">0</b></span>
+        </div>
+        <canvas id="dartsCanvas" width="480" height="270"></canvas>
+        <div style="text-align:center;"><div class="status-bar" id="dartsStatus"></div></div>
+        <div class="ctrl-row">
+            <button class="ctrl-btn" id="dartsReset">
+                <span lang-tag="ar">🔄 جولة جديدة</span>
+                <span lang-tag="en">🔄 New Round</span>
+                <span lang-tag="ja">🔄 新しいラウンド</span>
+            </button>
+            <button class="ctrl-btn primary" id="dartsHelp">
+                <span lang-tag="ar">💡 اضغط على اللوحة للرمي</span>
+                <span lang-tag="en">💡 Tap the board to throw</span>
+                <span lang-tag="ja">💡 ボードをタップして投げる</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* ============================================================
+           PARTICLES
+           ============================================================ */
+        (function particles() {
+            const canvas = document.getElementById('particles-canvas');
+            const ctx = canvas.getContext('2d');
+            let W, H, particles = [];
+            const COUNT = 55;
+
+            function resize() {
+                W = canvas.width = window.innerWidth;
+                H = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            class Particle {
+                constructor() { this.reset(); }
+                reset() {
+                    this.x = Math.random() * W;
+                    this.y = Math.random() * H;
+                    this.size = 2 + Math.random() * 4;
+                    this.speedX = (Math.random() - 0.5) * 0.5;
+                    this.speedY = (Math.random() - 0.5) * 0.5 - 0.2;
+                    this.opacity = 0.2 + Math.random() * 0.4;
+                    this.life = 0;
+                }
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    this.life += 0.008;
+                    if (this.life > 1 || this.x < -20 || this.x > W + 20 || this.y < -20 || this.y > H + 20) {
+                        this.reset();
+                        this.life = 0;
+                    }
+                }
+                draw() {
+                    const alpha = this.opacity * (1 - this.life * 0.6);
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    const style = getComputedStyle(document.body);
+                    const prim = style.getPropertyValue('--primary').trim() || '#D4A94F';
+                    ctx.fillStyle = prim;
+                    ctx.globalAlpha = alpha;
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                    ctx.shadowColor = prim;
+                    ctx.shadowBlur = 12;
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+            }
+
+            for (let i = 0; i < COUNT; i++) particles.push(new Particle());
+
+            function animateParticles() {
+                ctx.clearRect(0, 0, W, H);
+                particles.forEach(p => { p.update();
+                    p.draw(); });
+                requestAnimationFrame(animateParticles);
+            }
+            animateParticles();
+
+            const obs = new MutationObserver(() => {});
+            obs.observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });
+        })();
+
+        /* ============================================================
+           THEME & LANGUAGE
+           ============================================================ */
+        const body = document.body;
+        const emblems = {
+            pharaonic: `<svg viewBox="0 0 100 100"><polygon points="50,12 88,82 12,82" fill="none" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="44" r="12" fill="currentColor"/><line x1="12" y1="82" x2="88" y2="82" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="44" r="4" fill="var(--bg-color)"/></svg>`,
+            japan: `<svg viewBox="0 0 100 100"><path d="M8,30 L92,30 M18,30 C18,14 24,8 30,8 M70,30 C70,14 64,8 58,8 M12,30 L12,88 M26,30 L26,88 M74,30 L74,88 M88,30 L88,88 M8,46 L92,46" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="68" r="10" fill="currentColor" opacity="0.3"/></svg>`
+        };
+
+        function updateEmblemColor() {
+            const primary = getComputedStyle(body).getPropertyValue('--primary').trim();
+            document.getElementById('emblemSvg').style.color = primary;
+        }
+        document.getElementById('emblemSvg').innerHTML = emblems.pharaonic;
+        setTimeout(updateEmblemColor, 60);
+
+        function setTheme(t) {
+            body.setAttribute('data-theme', t);
+            document.getElementById('emblemSvg').innerHTML = emblems[t];
+            updateEmblemColor();
+            document.querySelectorAll('[data-theme]').forEach(b => {
+                if (b.tagName === 'BUTTON') b.classList.toggle('on', b.dataset.theme === t);
+            });
+            renderChessBoard();
+            if (arcState) drawArcadeFrame();
+            if (dartsState) drawDartsFrame();
+        }
+        document.querySelectorAll('.pill[data-theme]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.theme)));
+
+        function setLang(l) {
+            body.setAttribute('data-lang', l);
+            body.setAttribute('dir', l === 'ar' ? 'rtl' : 'ltr');
+            document.querySelectorAll('[lang-tag]').forEach(el => el.classList.toggle('on', el.getAttribute('lang-tag') === l));
+            document.querySelectorAll('#langRow .pill').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
+            renderChessBoard();
+            renderDomino();
+            updateDartsUI();
+        }
+        document.querySelectorAll('#langRow .pill').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+        /* ============================================================
+           NAVIGATION
+           ============================================================ */
+        function goto(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (id === 'screen-darts') {
+                setTimeout(() => { if (dartsState) drawDartsFrame(); }, 50);
+            }
+        }
+        document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => goto(b.dataset.go)));
+        document.getElementById('enterBtn').addEventListener('click', () => goto('screen-hub'));
+
+        let pendingGame = null;
+        const modeSheet = document.getElementById('modeSheet');
+        document.querySelectorAll('.game-card').forEach(c => c.addEventListener('click', () => {
+            pendingGame = c.dataset.open;
+            if (pendingGame === 'darts') {
+                modeSheet.classList.remove('active');
+                resetDarts();
+                goto('screen-darts');
+                return;
+            }
+            modeSheet.classList.add('active');
+        }));
+        document.getElementById('optCancel').addEventListener('click', () => modeSheet.classList.remove('active'));
+        document.getElementById('opt2p').addEventListener('click', () => {
+            modeSheet.classList.remove('active');
+            if (pendingGame === 'chess') { resetChess();
+                goto('screen-chess'); }
+            if (pendingGame === 'domino') { resetDomino();
+                goto('screen-domino'); }
+            if (pendingGame === 'arcade') { goto('screen-arcade');
+                resetArcade(); }
+        });
+
+        /* ============================================================
+           CHESS
+           ============================================================ */
+        const PHAR = { wP: '𓆓', wR: '𓉴', wN: '𓃴', wB: '𓅓', wQ: '𓁚', wK: '𓊵', bP: '𓆓', bR: '𓉴', bN: '𓃴', bB: '𓅓', bQ: '𓁛', bK: '𓊵' };
+        const JAP = { wP: '兵', wR: '城', wN: '馬', wB: '僧', wQ: '姫', wK: '王', bP: '兵', bR: '城', bN: '馬', bB: '僧', bQ: '姫', bK: '王' };
+
+        let chessBoardState, chessTurn, chessSel, chessMoves, chessHistory, chessOver;
+
+        function initialBoard() {
+            const back = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];
+            const b = Array.from({ length: 8 }, () => Array(8).fill(null));
+            for (let c = 0; c < 8; c++) { b[0][c] = 'b' + back[c];
+                b[1][c] = 'bP';
+                b[6][c] = 'wP';
+                b[7][c] = 'w' + back[c]; }
+            return b;
+        }
+
+        function resetChess() {
+            chessBoardState = initialBoard();
+            chessTurn = 'w';
+            chessSel = null;
+            chessMoves = [];
+            chessHistory = [];
+            chessOver = false;
+            renderChessBoard();
+        }
+
+        function pieceGlyph(p) {
+            if (!p) return '';
+            const set = body.getAttribute('data-theme') === 'japan' ? JAP : PHAR;
+            const g = set[p] || p[1];
+            const color = p[0] === 'w' ? 'var(--text)' : 'var(--primary)';
+            const shadow = p[0] === 'w' ? 'drop-shadow(0 2px 6px rgba(0,0,0,0.7))' : 'drop-shadow(0 2px 8px rgba(0,0,0,0.9))';
+            return `<span class="piece" style="color:${color}; filter:${shadow}; text-shadow: 0 1px 4px rgba(0,0,0,0.6);">${g}</span>`;
+        }
+
+        function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+
+        function pieceMoves(b, r, c) {
+            const p = b[r][c];
+            if (!p) return [];
+            const color = p[0],
+                type = p[1];
+            const moves = [];
+            const enemy = color === 'w' ? 'b' : 'w';
+            if (type === 'P') {
+                const dir = color === 'w' ? -1 : 1;
+                const startRow = color === 'w' ? 6 : 1;
+                if (inBounds(r + dir, c) && !b[r + dir][c]) {
+                    moves.push([r + dir, c]);
+                    if (r === startRow && !b[r + 2 * dir][c]) moves.push([r + 2 * dir, c]);
+                }
+                [
+                    [r + dir, c - 1],
+                    [r + dir, c + 1]
+                ].forEach(([rr, cc]) => {
+                    if (inBounds(rr, cc) && b[rr][cc] && b[rr][cc][0] === enemy) moves.push([rr, cc]);
+                });
+            } else if (type === 'N') {
+                [
+                    [1, 2],
+                    [2, 1],
+                    [-1, 2],
+                    [-2, 1],
+                    [1, -2],
+                    [2, -1],
+                    [-1, -2],
+                    [-2, -1]
+                ].forEach(([dr, dc]) => {
+                    const rr = r + dr,
+                        cc = c + dc;
+                    if (inBounds(rr, cc) && (!b[rr][cc] || b[rr][cc][0] === enemy)) moves.push([rr, cc]);
+                });
+            } else if (type === 'K') {
+                for (let dr = -1; dr <= 1; dr++)
+                    for (let dc = -1; dc <= 1; dc++) {
+                        if (!dr && !dc) continue;
+                        const rr = r + dr,
+                            cc = c + dc;
+                        if (inBounds(rr, cc) && (!b[rr][cc] || b[rr][cc][0] === enemy)) moves.push([rr, cc]);
+                    }
+            } else {
+                let lines = [];
+                if (type === 'R' || type === 'Q') lines.push([1, 0], [-1, 0], [0, 1], [0, -1]);
+                if (type === 'B' || type === 'Q') lines.push([1, 1], [1, -1], [-1, 1], [-1, -1]);
+                lines.forEach(([dr, dc]) => {
+                    let rr = r + dr,
+                        cc = c + dc;
+                    while (inBounds(rr, cc)) {
+                        if (!b[rr][cc]) { moves.push([rr, cc]); } else { if (b[rr][cc][0] === enemy) moves.push([rr,
+                            cc]);
+                            break; }
+                        rr += dr;
+                        cc += dc;
+                    }
+                });
+            }
+            return moves;
+        }
+
+        function chessStatusText() {
+            const lang = body.getAttribute('data-lang');
+            if (chessOver) return chessOver;
+            const t = chessTurn === 'w' ? { ar: '♔ دور الأبيض', en: '♔ White\'s turn', ja: '♔ 白の番' } : { ar: '♚ دور الأسود',
+                en: '♚ Black\'s turn', ja: '♚ 黒の番' };
+            return t[lang] || t.en;
+        }
+
+        function renderChessBoard() {
+            const el = document.getElementById('chessBoard');
+            if (!el) return;
+            if (!chessBoardState) chessBoardState = initialBoard();
+            el.innerHTML = '';
+            for (let r = 0; r < 8; r++)
+                for (let c = 0; c < 8; c++) {
+                    const sq = document.createElement('div');
+                    sq.className = 'sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
+                    const p = chessBoardState[r][c];
+                    if (p) sq.innerHTML = pieceGlyph(p);
+                    if (chessSel && chessSel[0] === r && chessSel[1] === c) sq.classList.add('sel');
+                    if (chessMoves.find(m => m[0] === r && m[1] === c)) {
+                        sq.classList.add(chessBoardState[r][c] ? 'cap' : 'move');
+                    }
+                    sq.addEventListener('click', () => chessClick(r, c));
+                    el.appendChild(sq);
+                }
+            const st = document.getElementById('chessStatus');
+            if (st) st.textContent = chessStatusText();
+        }
+
+        function chessClick(r, c) {
+            if (chessOver) return;
+            const p = chessBoardState[r][c];
+            if (chessSel) {
+                const target = chessMoves.find(m => m[0] === r && m[1] === c);
+                if (target) {
+                    doChessMove(chessSel, [r, c]);
+                    chessSel = null;
+                    chessMoves = [];
+                    renderChessBoard();
+                    return;
+                }
+                if (p && p[0] === chessTurn) { chessSel = [r, c];
+                    chessMoves = pieceMoves(chessBoardState, r, c); } else { chessSel = null;
+                    chessMoves = []; }
+            } else if (p && p[0] === chessTurn) {
+                chessSel = [r, c];
+                chessMoves = pieceMoves(chessBoardState, r, c);
+            }
+            renderChessBoard();
+        }
+
+        function doChessMove(from, to) {
+            chessHistory.push(JSON.parse(JSON.stringify(chessBoardState)));
+            const p = chessBoardState[from[0]][from[1]];
+            const captured = chessBoardState[to[0]][to[1]];
+            chessBoardState[to[0]][to[1]] = p;
+            chessBoardState[from[0]][from[1]] = null;
+            if (p[1] === 'P' && (to[0] === 0 || to[0] === 7)) chessBoardState[to[0]][to[1]] = p[0] + 'Q';
+            if (captured && captured[1] === 'K') {
+                const lang = body.getAttribute('data-lang');
+                const winner = p[0] === 'w' ? { ar: '🏆 الأبيض فاز!', en: '🏆 White wins!', ja: '🏆 白の勝ち！' } : { ar: '🏆 الأسود فاز!',
+                    en: '🏆 Black wins!', ja: '🏆 黒の勝ち！' };
+                chessOver = winner[lang] || winner.en;
+            }
+            chessTurn = chessTurn === 'w' ? 'b' : 'w';
+        }
+
+        document.getElementById('chessReset').addEventListener('click', resetChess);
+        document.getElementById('chessUndo').addEventListener('click', () => {
+            if (chessHistory.length) {
+                chessBoardState = chessHistory.pop();
+                chessTurn = chessTurn === 'w' ? 'b' : 'w';
+                chessOver = false;
+                chessSel = null;
+                chessMoves = [];
+                renderChessBoard();
+            }
+        });
+        resetChess();
+
+        /* ============================================================
+           DOMINO
+           ============================================================ */
+        let domTiles, domHandA, domHandB, domTable, domTurn, domOver, domLeftEnd, domRightEnd;
+        let domVsCpu = false;
+
+        function buildDominoSet() {
+            const tiles = [];
+            for (let i = 0; i <= 6; i++)
+                for (let j = i; j <= 6; j++) tiles.push([i, j]);
+            for (let i = tiles.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));
+                [tiles[i], tiles[j]] = [tiles[j], tiles[i]]; }
+            return tiles;
+        }
+
+        function resetDomino() {
+            domTiles = buildDominoSet();
+            domHandA = domTiles.splice(0, 7);
+            domHandB = domTiles.splice(0, 7);
+            domTable = [];
+            domTurn = 'A';
+            domOver = false;
+            domLeftEnd = null;
+            domRightEnd = null;
+            renderDomino();
+        }
+
+        function canPlay(tile) {
+            if (!domTable.length) return true;
+            return tile[0] === domLeftEnd || tile[1] === domLeftEnd || tile[0] === domRightEnd || tile[1] === domRightEnd;
+        }
+
+        function domStatusText() {
+            const lang = body.getAttribute('data-lang');
+            if (domOver) return domOver;
+            const who = domTurn === 'A' ? { ar: '🎯 دورك', en: '🎯 Your turn', ja: '🎯 あなたの番' } : { ar: '👤 دور الخصم',
+                en: '👤 Opponent\'s turn', ja: '👤 相手の番' };
+            return who[lang] || who.en;
+        }
+
+        function renderDominoTile(t) {
+            return `<div class="dom-tile"><div class="dom-half">${t[0]}</div><div class="dom-half">${t[1]}</div></div>`;
+        }
+
+        function renderDomino() {
+            const table = document.getElementById('domTable');
+            if (!table) return;
+            const lang = body.getAttribute('data-lang');
+            const emptyMsg = { ar: '🀫 الطاولة فارغة', en: '🀫 Table is empty', ja: '🀫 テーブルは空です' };
+            table.innerHTML = domTable.length ? domTable.map(t => renderDominoTile(t)).join('') :
+                `<span style="opacity:0.5;font-size:15px;color:var(--text);">${emptyMsg[lang] || emptyMsg.en}</span>`;
+
+            document.getElementById('domP1Label').textContent = {
+                ar: `🧑 أنت (${domHandA.length})`,
+                en: `🧑 You (${domHandA.length})`,
+                ja: `🧑 あなた (${domHandA.length})`
+            } [lang] || `You (${domHandA.length})`;
+            document.getElementById('domP2Label').textContent = {
+                ar: `👤 الخصم (${domHandB.length})`,
+                en: `👤 Opponent (${domHandB.length})`,
+                ja: `👤 相手 (${domHandB.length})`
+            } [lang] || `Opponent (${domHandB.length})`;
+
+            const top = document.getElementById('domHandTop');
+            top.innerHTML = domHandB.map(() =>
+                `<div class="dom-tile" style="opacity:0.5;"><div class="dom-half">?</div><div class="dom-half">?</div></div>`
+            ).join('');
+
+            const bottom = document.getElementById('domHandBottom');
+            bottom.innerHTML = domHandA.map((t, i) =>
+                `<div class="dom-tile ${domTurn === 'A' && canPlay(t) ? '' : 'dim'}" data-idx="${i}"><div class="dom-half">${t[0]}</div><div class="dom-half">${t[1]}</div></div>`
+            ).join('');
+
+            bottom.querySelectorAll('.dom-tile').forEach(el => {
+                el.addEventListener('click', () => {
+                    if (domTurn !== 'A' || domOver) return;
+                    const idx = +el.dataset.idx;
+                    const tile = domHandA[idx];
+                    if (!canPlay(tile)) return;
+                    playTile('A', idx);
+                });
+            });
+
+            document.getElementById('domStatus').textContent = domStatusText();
+        }
+
+        function playTile(who, idx) {
+            const hand = who === 'A' ? domHandA : domHandB;
+            const tile = hand[idx];
+            if (!domTable.length) {
+                domTable.push(tile);
+                domLeftEnd = tile[0];
+                domRightEnd = tile[1];
+            } else if (tile[0] === domLeftEnd) {
+                domTable.unshift([tile[1], tile[0]]);
+                domLeftEnd = tile[1];
+            } else if (tile[1] === domLeftEnd) {
+                domTable.unshift([tile[0], tile[1]]);
+                domLeftEnd = tile[0];
+            } else if (tile[0] === domRightEnd) {
+                domTable.push([tile[0], tile[1]]);
+                domRightEnd = tile[1];
+            } else if (tile[1] === domRightEnd) {
+                domTable.push([tile[1], tile[0]]);
+                domRightEnd = tile[0];
+            }
+            hand.splice(idx, 1);
+            checkDomWin(who);
+            if (!domOver) {
+                domTurn = who === 'A' ? 'B' : 'A';
+                if (domTurn === 'B' && !domOver) setTimeout(cpuDominoMove, 600);
+                renderDomino();
+            } else renderDomino();
+        }
+
+        function checkDomWin(who) {
+            const lang = body.getAttribute('data-lang');
+            const hand = who === 'A' ? domHandA : domHandB;
+            if (hand.length === 0) {
+                domOver = who === 'A' ? { ar: '🏆 كسبت!', en: '🏆 You win!', ja: '🏆 勝ちました！' } [lang] : { ar: '💻 الخصم كسب',
+                    en: '💻 Opponent wins', ja: '💻 相手の勝ち' } [lang];
+                return;
+            }
+            const aCan = domHandA.some(canPlay),
+                bCan = domHandB.some(canPlay);
+            if (!aCan && !bCan && domTiles.length === 0) {
+                const sum = h => h.reduce((s, t) => s + t[0] + t[1], 0);
+                const sa = sum(domHandA),
+                    sb = sum(domHandB);
+                domOver = sa < sb ? { ar: '🔄 الطاولة مسدودة — أنت كسبت!', en: '🔄 Blocked — you win!', ja: '🔄 ブロック — あなたの勝ち！' } [
+                    lang
+                ] : { ar: '🔄 الطاولة مسدودة — الخصم كسب', en: '🔄 Blocked — opponent wins', ja: '🔄 ブロック — 相手の勝ち' } [
+                    lang
+                ];
+            }
+        }
+
+        function cpuDominoMove() {
+            if (domOver) return;
+            let idx = domHandB.findIndex(canPlay);
+            if (idx === -1) {
+                if (domTiles.length) { domHandB.push(domTiles.pop());
+                    renderDomino();
+                    return setTimeout(cpuDominoMove, 500); }
+                domTurn = 'A';
+                checkDomWin('B');
+                renderDomino();
+                return;
+            }
+            playTile('B', idx);
+        }
+
+        document.getElementById('domDraw').addEventListener('click', () => {
+            if (domTurn !== 'A' || domOver) return;
+            if (domHandA.some(canPlay)) return;
+            if (domTiles.length) { domHandA.push(domTiles.pop()); } else { domTurn = 'B';
+                checkDomWin('A'); }
+            renderDomino();
+            if (domTurn === 'B' && !domOver) setTimeout(cpuDominoMove, 600);
+        });
+        document.getElementById('domReset').addEventListener('click', resetDomino);
+        resetDomino();
+
+        /* ============================================================
+           ARCADE
+           ============================================================ */
+        const arcCanvas = document.getElementById('arcadeCanvas');
+        const actx = arcCanvas.getContext('2d');
+        let arcState;
+
+        function resetArcade() {
+            arcState = { running: false, y: 190, vy: 0, obstacles: [], t: 0, score: 0, over: false };
+            document.getElementById('arcScore').textContent = '0';
+            drawArcadeFrame();
+        }
+
+        function drawArcadeFrame() {
+            actx.clearRect(0, 0, 480, 270);
+            const theme = body.getAttribute('data-theme');
+            const pColor = getComputedStyle(body).getPropertyValue('--primary').trim() || (theme === 'japan' ? '#E8879A' :
+                '#D4A94F');
+
+            const grad = actx.createLinearGradient(0, 220, 0, 270);
+            grad.addColorStop(0, pColor);
+            grad.addColorStop(1, 'rgba(0,0,0,0.2)');
+            actx.fillStyle = grad;
+            actx.fillRect(0, 230, 480, 40);
+            actx.shadowColor = pColor;
+            actx.shadowBlur = 20;
+            actx.fillStyle = pColor;
+            actx.fillRect(0, 228, 480, 3);
+            actx.shadowBlur = 0;
+
+            const playerChar = theme === 'japan' ? '🥷' : '𓀀';
+            actx.font = '44px sans-serif';
+            actx.textAlign = 'center';
+            actx.shadowColor = pColor;
+            actx.shadowBlur = 25;
+            actx.fillText(playerChar, 50, arcState.y + 4);
+            actx.shadowBlur = 0;
+
+            const obsChar = theme === 'japan' ? '⛩' : '𓉴';
+            arcState.obstacles.forEach(o => {
+                actx.font = '36px sans-serif';
+                actx.shadowColor = pColor;
+                actx.shadowBlur = 15;
+                actx.fillText(obsChar, o.x, 224);
+                actx.shadowBlur = 0;
+            });
+
+            const lang = body.getAttribute('data-lang');
+            const st = document.getElementById('arcStatus');
+            if (!arcState.running && !arcState.over) {
+                const msg = { ar: '👆 اضغط للعب', en: '👆 Tap to play', ja: '👆 タップしてプレイ' };
+                st.textContent = msg[lang] || msg.en;
+            }
+            if (arcState.over) {
+                const msg = { ar: '💥 خسرت! اضغط لإعادة المحاولة', en: '💥 Game over! Tap to retry',
+                ja: '💥 ゲームオーバー！もう一度' };
+                st.textContent = msg[lang] || msg.en;
+            }
+        }
+
+        let arcLoop;
+
+        function arcTick() {
+            if (!arcState.running) return;
+            arcState.t++;
+            arcState.vy += 0.85;
+            arcState.y += arcState.vy;
+            if (arcState.y > 190) { arcState.y = 190;
+                arcState.vy = 0; }
+            if (arcState.t % 65 === 0) arcState.obstacles.push({ x: 480 });
+            arcState.obstacles.forEach(o => o.x -= 6.5);
+            arcState.obstacles = arcState.obstacles.filter(o => o.x > -40);
+
+            arcState.obstacles.forEach(o => {
+                if (o.x < 70 && o.x > 15 && arcState.y > 180) {
+                    arcState.over = true;
+                    arcState.running = false;
+                }
+            });
+
+            if (arcState.t % 6 === 0) { arcState.score++;
+                document.getElementById('arcScore').textContent = arcState.score; }
+            drawArcadeFrame();
+
+            if (arcState.over) {
+                const best = Math.max(parseInt(localStorage.getItem('POFArcadeBest')) || 0, arcState.score);
+                localStorage.setItem('POFArcadeBest', String(best));
+                document.getElementById('arcBest').textContent = best;
+                return;
+            }
+            arcLoop = requestAnimationFrame(arcTick);
+        }
+
+        document.getElementById('arcBest').textContent = localStorage.getItem('POFArcadeBest') || '0';
+
+        function jump() {
+            if (arcState.over) { resetArcade(); return; }
+            if (!arcState.running) { arcState.running = true;
+                arcTick(); return; }
+            if (arcState.y >= 190) arcState.vy = -14;
+        }
+
+        document.getElementById('arcStart').addEventListener('click', jump);
+        arcCanvas.addEventListener('click', jump);
+        document.addEventListener('keydown', e => {
+            if ((e.code === 'Space' || e.code === 'ArrowUp') && document.getElementById('screen-arcade').classList
+                .contains('active')) {
+                e.preventDefault();
+                jump();
+            }
+        });
+        resetArcade();
+
+        /* ============================================================
+           DARTS
+           ============================================================ */
+        const dartsCanvas = document.getElementById('dartsCanvas');
+        const dCtx = dartsCanvas.getContext('2d');
+        let dartsState;
+
+        function resetDarts() {
+            dartsState = {
+                throws: 0,
+                totalScore: 0,
+                darts: [],
+                over: false
+            };
+            updateDartsUI();
+            drawDartsFrame();
+            const lang = body.getAttribute('data-lang');
+            const msg = { ar: '🎯 ارمِ على اللوحة!', en: '🎯 Throw at the board!', ja: '🎯 ボードに投げろ！' };
+            document.getElementById('dartsStatus').textContent = msg[lang] || msg.en;
+        }
+
+        function updateDartsUI() {
+            if (!dartsState) return;
+            document.getElementById('dartsThrowCount').textContent = dartsState.throws + 1;
+            document.getElementById('dartsTotalScore').textContent = dartsState.totalScore;
+        }
+
+        function drawDartsFrame() {
+            dCtx.clearRect(0, 0, 480, 270);
+            const theme = body.getAttribute('data-theme');
+            const pColor = getComputedStyle(body).getPropertyValue('--primary').trim() || (theme === 'japan' ? '#E8879A' :
+                '#D4A94F');
+
+            const cx = 240,
+                cy = 135;
+            const rings = [
+                { r: 10, color: '#E54B4B', label: '50' },
+                { r: 20, color: '#F4A261', label: '25' },
+                { r: 40, color: '#2A9D8F', label: '10' },
+                { r: 60, color: '#E9C46A', label: '5' },
+                { r: 80, color: '#287271', label: '3' },
+                { r: 100, color: '#6D6875', label: '1' }
+            ];
+
+            rings.forEach((ring, idx) => {
+                dCtx.beginPath();
+                dCtx.arc(cx, cy, ring.r, 0, Math.PI * 2);
+                dCtx.fillStyle = ring.color;
+                dCtx.fill();
+                dCtx.strokeStyle = pColor;
+                dCtx.lineWidth = 1.5;
+                dCtx.stroke();
+                dCtx.fillStyle = '#FFF';
+                dCtx.font = 'bold 9px sans-serif';
+                dCtx.textAlign = 'center';
+                dCtx.textBaseline = 'middle';
+                const angle = (idx * 0.8);
+                const lx = cx + (ring.r - 6) * Math.cos(angle);
+                const ly = cy + (ring.r - 6) * Math.sin(angle);
+                if (ring.r > 15) dCtx.fillText(ring.label, lx, ly);
+            });
+            dCtx.fillStyle = '#FFF';
+            dCtx.font = 'bold 10px sans-serif';
+            dCtx.textAlign = 'center';
+            dCtx.textBaseline = 'middle';
+            dCtx.fillText('🎯', cx, cy);
+
+            dartsState.darts.forEach(d => {
+                dCtx.beginPath();
+                dCtx.arc(d.x, d.y, 5, 0, Math.PI * 2);
+                dCtx.fillStyle = '#FFF';
+                dCtx.shadowColor = pColor;
+                dCtx.shadowBlur = 15;
+                dCtx.fill();
+                dCtx.shadowBlur = 0;
+                dCtx.font = 'bold 11px sans-serif';
+                dCtx.fillStyle = pColor;
+                dCtx.textAlign = 'center';
+                dCtx.textBaseline = 'bottom';
+                dCtx.fillText('+' + d.score, d.x, d.y - 8);
+            });
+
+            dCtx.shadowColor = pColor;
+            dCtx.shadowBlur = 30;
+            dCtx.strokeStyle = pColor;
+            dCtx.lineWidth = 2;
+            dCtx.beginPath();
+            dCtx.arc(cx, cy, 102, 0, Math.PI * 2);
+            dCtx.stroke();
+            dCtx.shadowBlur = 0;
+
+            const lang = body.getAttribute('data-lang');
+            const st = document.getElementById('dartsStatus');
+            if (dartsState.throws >= 3 && !dartsState.over) {
+                const msg = { ar: '⏳ انتهت الرميات! اضغط جولة جديدة', en: '⏳ Throws done! New round', ja: '⏳ 投げ終了！新しいラウンド' };
+                st.textContent = msg[lang] || msg.en;
+                dartsState.over = true;
+                const best = Math.max(parseInt(localStorage.getItem('POFDartsBest')) || 0, dartsState.totalScore);
+                localStorage.setItem('POFDartsBest', String(best));
+            }
+        }
+
+        function throwDart(e) {
+            if (!dartsState) return;
+            if (dartsState.throws >= 3 || dartsState.over) return;
+
+            const rect = dartsCanvas.getBoundingClientRect();
+            const scaleX = dartsCanvas.width / rect.width;
+            const scaleY = dartsCanvas.height / rect.height;
+            let x = (e.clientX - rect.left) * scaleX;
+            let y = (e.clientY - rect.top) * scaleY;
+
+            x = Math.min(470, Math.max(10, x));
+            y = Math.min(260, Math.max(10, y));
+
+            const cx = 240,
+                cy = 135;
+            const dist = Math.hypot(x - cx, y - cy);
+            let score = 0;
+            if (dist < 10) score = 50;
+            else if (dist < 20) score = 25;
+            else if (dist < 40) score = 10;
+            else if (dist < 60) score = 5;
+            else if (dist < 80) score = 3;
+            else if (dist < 100) score = 1;
+            else score = 0;
+
+            const offX = (Math.random() - 0.5) * 4;
+            const offY = (Math.random() - 0.5) * 4;
+
+            dartsState.darts.push({ x: x + offX, y: y + offY, score: score });
+            dartsState.totalScore += score;
+            dartsState.throws += 1;
+
+            updateDartsUI();
+            drawDartsFrame();
+
+            if (dartsState.throws >= 3) {
+                const lang = body.getAttribute('data-lang');
+                const msg = { ar: '✅ جولة مكتملة! النقاط: ' + dartsState.totalScore,
+                    en: '✅ Round complete! Score: ' + dartsState.totalScore, ja: '✅ ラウンド完了！スコア: ' + dartsState
+                        .totalScore };
+                document.getElementById('dartsStatus').textContent = msg[lang] || msg.en;
+                dartsState.over = true;
+                const best = Math.max(parseInt(localStorage.getItem('POFDartsBest')) || 0, dartsState.totalScore);
+                localStorage.setItem('POFDartsBest', String(best));
+            }
+        }
+
+        dartsCanvas.addEventListener('click', throwDart);
+        document.getElementById('dartsReset').addEventListener('click', resetDarts);
+        document.getElementById('dartsHelp').addEventListener('click', () => {
+            const lang = body.getAttribute('data-lang');
+            const msg = { ar: '💡 اضغط على أي مكان على اللوحة لرمي السهم', en: '💡 Tap anywhere on the board to throw',
+                ja: '💡 ボードのどこかをタップして投げる' };
+            document.getElementById('dartsStatus').textContent = msg[lang] || msg.en;
+        });
+        resetDarts();
+
+        /* ============================================================
+           INIT
+           ============================================================ */
+        setLang('ar');
+        setTheme('pharaonic');
+        setTimeout(updateEmblemColor, 300);
+        document.getElementById('arcBest').textContent = localStorage.getItem('POFArcadeBest') || '0';
+    </script>
+</body>
+</html>
